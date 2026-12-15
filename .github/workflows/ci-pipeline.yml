@@ -1,0 +1,27 @@
+# PoC mirror of StarRocks/starrocks .github/workflows/ci-pipeline.yml
+# Reproduces ONLY the reported flow (F0004): unquoted ${{ github.head_ref }}
+# interpolated into the shell "run" block of the "Analyze FE" step in job
+# sonarcloud-fe-checker, triggered by pull_request events targeting main.
+# Heavy dependencies (thrift/maven/sonar toolchain, needs:, repository guard,
+# token env) are stripped; the vulnerable interpolation is preserved as-is.
+name: CI PIPELINE
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+
+    branches:
+      - main
+
+jobs:
+
+  sonarcloud-fe-checker:
+    runs-on: ubuntu-latest
+    name: FE Sonarcloud Check
+    steps:
+      - name: Analyze FE
+        run: |
+          echo "PoC mirror of original sonar FE analysis step (thrift/mvn toolchain omitted)"
+          echo -Dsonar.projectKey=poc-mirror -Dsonar.pullrequest.key=${{ github.event.number }} -Dsonar.pullrequest.base=${{ github.base_ref }} -Dsonar.pullrequest.branch=${{ github.head_ref }}
